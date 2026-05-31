@@ -4,4 +4,5 @@ export const config = {
   gravity: 240,
   spawnRate: 1,
   maxShapes: 80,
+  devicePixelRatioLimit: 2,
 };

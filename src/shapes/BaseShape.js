@@ -15,7 +15,7 @@ export default class BaseShape {
     this.vy += gravity * dt;
     this.y += this.vy * dt;
 
-    if (this.pixiObject) {
+    if (this.pixiObject && this.pixiObject.position && typeof this.pixiObject.position.set === 'function') {
       this.pixiObject.position.set(this.x, this.y);
     }
   }
@@ -27,13 +27,23 @@ export default class BaseShape {
   }
 
   destroy() {
-    if (this.pixiObject && this.pixiObject.parent) {
-      this.pixiObject.parent.removeChild(this.pixiObject);
+    if (this.pixiObject) {
+      if (this.pixiObject.parent) this.pixiObject.parent.removeChild(this.pixiObject);
+      // free PIXI graphics resources
+      if (typeof this.pixiObject.destroy === 'function') {
+        try {
+          this.pixiObject.destroy({ children: true, texture: true, baseTexture: true });
+        } catch (e) {
+          this.pixiObject.destroy && this.pixiObject.destroy();
+        }
+      }
     }
     this.pixiObject = null;
   }
 
   isOffScreen(gameHeight) {
-    return this.y > gameHeight;
+    // consider the shape fully out of view when its top is below the bottom edge
+    const radius = this.size || 0;
+    return (this.y - radius) > gameHeight;
   }
 }

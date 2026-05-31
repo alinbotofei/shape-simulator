@@ -6,9 +6,11 @@ export default class ShapeManager {
 
     this.shapes = [];
     this.timeSinceLastSpawn = 0;
+    this.paused = false;
   }
 
   update(deltaTime) {
+    if (this.paused) return;
     // Auto spawn
     this.timeSinceLastSpawn += deltaTime;
     const spawnInterval = 1 / this.config.spawnRate;
@@ -30,6 +32,10 @@ export default class ShapeManager {
     }
   }
 
+  setPaused(flag) {
+    this.paused = !!flag;
+  }
+
   spawn() {
     const shape = this.shapeFactory.createTopSpawn(
       this.config.gameWidth,
@@ -45,7 +51,7 @@ export default class ShapeManager {
 
   add(shape) {
     this.shapes.push(shape);
-    this.gameArea.addShape(shape.pixiObject, shape);
+    this.gameArea.addShape(shape);
   }
 
   remove(shape) {
@@ -57,9 +63,8 @@ export default class ShapeManager {
 
   removeAt(index) {
     const shape = this.shapes[index];
-    shape.destroy();
     this.shapes.splice(index, 1);
-    this.gameArea.removeShape(shape.pixiObject);
+    this.gameArea.removeShape(shape);
   }
 
   getStats() {
@@ -71,5 +76,28 @@ export default class ShapeManager {
       count: this.shapes.length,
       area: Math.round(totalArea),
     };
+  }
+
+  // allow runtime adjustment of spawn rate
+  setSpawnRate(rate) {
+    this.config.spawnRate = Math.max(0, Number(rate) || 0);
+  }
+
+  // allow runtime adjustment of gravity
+  setGravity(value) {
+    this.config.gravity = Number(value) || 0;
+  }
+
+  destroy() {
+    // remove and destroy all shapes
+    for (let i = this.shapes.length - 1; i >= 0; i--) {
+      const s = this.shapes[i];
+      try {
+        this.gameArea.removeShape(s);
+      } catch (e) {
+        // ignore
+      }
+    }
+    this.shapes = [];
   }
 }
