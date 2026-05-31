@@ -21,7 +21,7 @@ export default class ShapeFactory {
   createTopSpawn(gameWidth, gameHeight) {
     const size = this.randomSize();
     const randomX = size + Math.random() * Math.max(0, gameWidth - size * 2);
-    const initialY = -Math.ceil(size) - 8; // ensure spawn fully outside top
+    const initialY = -Math.ceil(size) - 8;
     const color = this.randomColor();
 
     const { ShapeClass, args } = this.randomShapeType();

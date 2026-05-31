@@ -5,26 +5,12 @@ export default class CircleShape extends BaseShape {
   constructor(x, y, size, color) {
     super(x, y, size, color);
 
-    const diameter = Math.ceil(size * 2 + 4);
-    const cvs = document.createElement('canvas');
-    cvs.width = diameter;
-    cvs.height = diameter;
-    const ctx = cvs.getContext('2d');
-    // draw circle on offscreen canvas
-    ctx.beginPath();
-    ctx.arc(diameter / 2, diameter / 2, size, 0, Math.PI * 2);
-    ctx.fillStyle = `#${(color >>> 0).toString(16).padStart(6, '0')}`;
-    ctx.fill();
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = '#ffffff22';
-    ctx.stroke();
+    const gfx = new PIXI.Graphics();
+    gfx.circle(0, 0, size);
+    gfx.fill(color);
+    gfx.stroke({ width: 1, color: 0xffffff, alpha: 0.12 });
 
-    const tex = PIXI.Texture.from(cvs);
-    const sprite = new PIXI.Sprite(tex);
-    sprite.anchor.set(0.5);
-
-    this.radius = size;
-    this.pixiObject = sprite;
+    this.pixiObject = gfx;
     this.pixiObject.position.set(x, y);
 
     this.area = Math.PI * size * size;

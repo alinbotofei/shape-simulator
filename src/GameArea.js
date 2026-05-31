@@ -10,22 +10,18 @@ export default class GameArea extends PIXI.EventEmitter {
     this.container = new PIXI.Container();
     this.stage.addChild(this.container);
 
-    // Rectangle background
-    const rect = new PIXI.Graphics();
-    rect.rect(0, 0, config.gameWidth, config.gameHeight);
-    rect.fill(0x12162a);
-    rect.stroke({ color: 0x2f3546, width: 1 });
-    this.container.addChild(rect);
+    const bg = new PIXI.Graphics();
+    bg.rect(0, 0, config.gameWidth, config.gameHeight);
+    bg.fill(0x12162a);
+    bg.stroke({ color: 0x2f3546, width: 1 });
+    this.container.addChild(bg);
 
-    // Mask for shapes outside boundary
     const maskShape = new PIXI.Graphics();
     maskShape.rect(0, 0, config.gameWidth, config.gameHeight);
     maskShape.fill(0xffffff);
-    const mask = new PIXI.Mask.GeometryMask(maskShape);
 
-    // Container for falling shapes
     this.shapesContainer = new PIXI.Container();
-    this.shapesContainer.mask = mask;
+    this.shapesContainer.mask = maskShape;
     this.container.addChild(this.shapesContainer);
 
     this.setupPointerEvents();
@@ -35,22 +31,20 @@ export default class GameArea extends PIXI.EventEmitter {
     this.container.eventMode = 'static';
     this.container.on('pointertap', (event) => {
       const point = event.getLocalPosition(this.container);
-      
-      // Check if any shape was clicked
+
       for (const child of this.shapesContainer.children) {
-        if (child.shape && child.shape.containsPoint(point)) {
-          this.emit('shape-click', child.shape);
+        if (child.shapeRef && child.shapeRef.containsPoint(point)) {
+          this.emit('shape-click', child.shapeRef);
           return;
         }
       }
 
-      // Emit canvas click
       this.emit('click', point);
     });
   }
 
   addShape(pixiObject, shapeInstance) {
-    pixiObject.shape = shapeInstance;
+    pixiObject.shapeRef = shapeInstance;
     this.shapesContainer.addChild(pixiObject);
   }
 
@@ -62,7 +56,5 @@ export default class GameArea extends PIXI.EventEmitter {
     return this.shapesContainer;
   }
 
-  handleResize() {
-    // TODO: responsive resize logic
-  }
+  handleResize() {}
 }

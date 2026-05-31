@@ -6,13 +6,10 @@ export default class ShapeManager {
 
     this.shapes = [];
     this.timeSinceLastSpawn = 0;
-    this.paused = false;
   }
 
-  update(deltaTime) {
-    if (this.paused) return;
-    // Auto spawn
-    this.timeSinceLastSpawn += deltaTime;
+  update(dt) {
+    this.timeSinceLastSpawn += dt;
     const spawnInterval = 1 / this.config.spawnRate;
 
     if (this.timeSinceLastSpawn >= spawnInterval && this.shapes.length < this.config.maxShapes) {
@@ -20,27 +17,18 @@ export default class ShapeManager {
       this.timeSinceLastSpawn = 0;
     }
 
-    // Update all shapes
     for (let i = this.shapes.length - 1; i >= 0; i--) {
       const shape = this.shapes[i];
-      shape.update(deltaTime, this.config.gravity);
+      shape.update(dt, this.config.gravity);
 
-      // Remove off-screen shapes
       if (shape.isOffScreen(this.config.gameHeight)) {
         this.removeAt(i);
       }
     }
   }
 
-  setPaused(flag) {
-    this.paused = !!flag;
-  }
-
   spawn() {
-    const shape = this.shapeFactory.createTopSpawn(
-      this.config.gameWidth,
-      this.config.gameHeight
-    );
+    const shape = this.shapeFactory.createTopSpawn(this.config.gameWidth, this.config.gameHeight);
     this.add(shape);
   }
 
@@ -51,7 +39,7 @@ export default class ShapeManager {
 
   add(shape) {
     this.shapes.push(shape);
-    this.gameArea.addShape(shape);
+    this.gameArea.addShape(shape.pixiObject, shape);
   }
 
   remove(shape) {
@@ -64,7 +52,8 @@ export default class ShapeManager {
   removeAt(index) {
     const shape = this.shapes[index];
     this.shapes.splice(index, 1);
-    this.gameArea.removeShape(shape);
+    this.gameArea.removeShape(shape.pixiObject);
+    shape.destroy();
   }
 
   getStats() {
@@ -78,26 +67,11 @@ export default class ShapeManager {
     };
   }
 
-  // allow runtime adjustment of spawn rate
   setSpawnRate(rate) {
-    this.config.spawnRate = Math.max(0, Number(rate) || 0);
+    this.config.spawnRate = Math.max(1, Number(rate) || 1);
   }
 
-  // allow runtime adjustment of gravity
   setGravity(value) {
-    this.config.gravity = Number(value) || 0;
-  }
-
-  destroy() {
-    // remove and destroy all shapes
-    for (let i = this.shapes.length - 1; i >= 0; i--) {
-      const s = this.shapes[i];
-      try {
-        this.gameArea.removeShape(s);
-      } catch (e) {
-        // ignore
-      }
-    }
-    this.shapes = [];
+    this.config.gravity = Math.max(0, Number(value) || 0);
   }
 }

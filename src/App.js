@@ -4,6 +4,7 @@ import GameArea from './GameArea.js';
 import ShapeManager from './ShapeManager.js';
 import ShapeFactory from './ShapeFactory.js';
 import StatsPanel from './ui/StatsPanel.js';
+import ControlsPanel from './ui/ControlsPanel.js';
 
 export default class App {
   constructor({ root, statsRoot, controlsRoot }) {
@@ -16,6 +17,7 @@ export default class App {
     this.shapeManager = null;
     this.shapeFactory = null;
     this.statsPanel = null;
+    this.controlsPanel = null;
 
     this.running = true;
   }
@@ -24,12 +26,9 @@ export default class App {
     await this.initPIXI();
     this.gameArea = new GameArea(this.pixi.stage, config);
     this.shapeFactory = new ShapeFactory();
-    this.shapeManager = new ShapeManager(
-      this.gameArea,
-      this.shapeFactory,
-      config
-    );
+    this.shapeManager = new ShapeManager(this.gameArea, this.shapeFactory, config);
     this.statsPanel = new StatsPanel(this.statsRoot);
+    this.controlsPanel = new ControlsPanel(this.controlsRoot, this.shapeManager, config);
 
     this.gameArea.on('click', (point) => {
       this.shapeManager.spawnAt(point);
@@ -39,12 +38,11 @@ export default class App {
       this.shapeManager.remove(shape);
     });
 
-    this.pixi.ticker.add((deltaTime) => {
-      if (this.running) {
-        this.shapeManager.update(deltaTime);
-        const stats = this.shapeManager.getStats();
-        this.statsPanel.update(stats);
-      }
+    this.pixi.ticker.add((ticker) => {
+      if (!this.running) return;
+      const dt = ticker.deltaTime / 60;
+      this.shapeManager.update(dt);
+      this.statsPanel.update(this.shapeManager.getStats());
     });
 
     window.addEventListener('resize', () => this.handleResize());
@@ -57,7 +55,7 @@ export default class App {
       width: config.gameWidth,
       height: config.gameHeight,
       antialias: true,
-      resolution: window.devicePixelRatio || 1,
+      resolution: Math.min(window.devicePixelRatio || 1, config.devicePixelRatioLimit),
       backgroundColor: 0x0f1219,
     });
 

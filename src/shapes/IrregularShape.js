@@ -1,7 +1,7 @@
 import * as PIXI from 'pixi.js';
 import BaseShape from './BaseShape.js';
 
-function polygonArea(points) {
+function shoelaceArea(points) {
   let area = 0;
   for (let i = 0; i < points.length; i += 2) {
     const x1 = points[i];
@@ -18,23 +18,21 @@ export default class IrregularShape extends BaseShape {
     super(x, y, size, color);
 
     const vertexCount = 5 + Math.floor(Math.random() * 4);
-    const radius = size;
     const points = [];
     for (let i = 0; i < vertexCount; i++) {
       const angle = (i / vertexCount) * Math.PI * 2;
-      const distance = radius * (0.5 + Math.random() * 0.7);
-      points.push(Math.cos(angle) * distance, Math.sin(angle) * distance);
+      const r = size * (0.5 + Math.random() * 0.65);
+      points.push(Math.cos(angle) * r, Math.sin(angle) * r);
     }
 
     const gfx = new PIXI.Graphics();
-    gfx.lineStyle({ width: 1, color: 0x000000, alpha: 0.2 });
-    gfx.beginFill(color, 1);
-    gfx.drawPolygon(points);
-    gfx.endFill();
+    gfx.poly(points);
+    gfx.fill(color);
+    gfx.stroke({ width: 1, color: 0x000000, alpha: 0.2 });
 
-    this.radius = radius;
     this.pixiObject = gfx;
     this.pixiObject.position.set(x, y);
-    this.area = polygonArea(points);
+
+    this.area = shoelaceArea(points);
   }
 }

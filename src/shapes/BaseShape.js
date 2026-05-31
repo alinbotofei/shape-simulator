@@ -15,35 +15,29 @@ export default class BaseShape {
     this.vy += gravity * dt;
     this.y += this.vy * dt;
 
-    if (this.pixiObject && this.pixiObject.position && typeof this.pixiObject.position.set === 'function') {
+    if (this.pixiObject) {
       this.pixiObject.position.set(this.x, this.y);
     }
   }
 
   containsPoint(point) {
     if (!this.pixiObject) return false;
-    const localPoint = this.pixiObject.toLocal(point);
-    return this.pixiObject.getLocalBounds().contains(localPoint.x, localPoint.y);
+    const b = this.pixiObject.getBounds();
+    return point.x >= b.x && point.x <= b.x + b.width
+        && point.y >= b.y && point.y <= b.y + b.height;
+  }
+
+  isOffScreen(gameHeight) {
+    return (this.y - this.size) > gameHeight;
   }
 
   destroy() {
     if (this.pixiObject) {
-      if (this.pixiObject.parent) this.pixiObject.parent.removeChild(this.pixiObject);
-      // free PIXI graphics resources
-      if (typeof this.pixiObject.destroy === 'function') {
-        try {
-          this.pixiObject.destroy({ children: true, texture: true, baseTexture: true });
-        } catch (e) {
-          this.pixiObject.destroy && this.pixiObject.destroy();
-        }
+      if (this.pixiObject.parent) {
+        this.pixiObject.parent.removeChild(this.pixiObject);
       }
+      this.pixiObject.destroy({ children: true, texture: true });
     }
     this.pixiObject = null;
-  }
-
-  isOffScreen(gameHeight) {
-    // consider the shape fully out of view when its top is below the bottom edge
-    const radius = this.size || 0;
-    return (this.y - radius) > gameHeight;
   }
 }

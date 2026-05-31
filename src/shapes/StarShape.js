@@ -6,14 +6,13 @@ export default class StarShape extends BaseShape {
     super(x, y, size, color);
 
     const gfx = new PIXI.Graphics();
-    gfx.lineStyle({ width: 1, color: 0x000000, alpha: 0.2 });
-    gfx.beginFill(color, 1);
-    gfx.drawStar(0, 0, 5, size, size * 0.5);
-    gfx.endFill();
+    gfx.star(0, 0, 5, size, size * 0.45);
+    gfx.fill(color);
+    gfx.stroke({ width: 1, color: 0x000000, alpha: 0.2 });
 
-    this.radius = size;
     this.pixiObject = gfx;
     this.pixiObject.position.set(x, y);
-    this.area = size * size * 0.75;
+
+    this.area = size * size * 1.72 * 0.5;
   }
 }
